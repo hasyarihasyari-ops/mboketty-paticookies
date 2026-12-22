@@ -18,54 +18,66 @@
       el.href = mapUrl;
     });
 
+    var arabEl = document.getElementById("arabic-motto");
+    if (arabEl) {
+      arabEl.textContent = "\u0628\u0650\u064A \u0643\u064E\u0627\u0646\u064E \u0645\u064E\u0627 \u0643\u064E\u0627\u0646\u064E \u0648\u064E\u0628\u0650\u064A \u064A\u064E\u0643\u064F\u0648\u0646\u064F \u0645\u064E\u0627 \u064A\u064E\u0643\u064F\u0648\u0646\u064F";
+    }
+
     var db = (typeof DAFTAR_PRODUK !== "undefined") ? DAFTAR_PRODUK : [];
     var grid = document.getElementById("product-grid");
     var wrap = document.getElementById("catalog-wrapper");
     var subBox = document.getElementById("sub-filters");
     var tab = "cookies", flavor = "all", q = "";
 
-    window.lihatFoto = function (src, nama, ket) {
+        window.bukaDetailProduk = function (idx) {
+      var item = db[idx];
       var m = document.getElementById("img-modal");
-      if (!m) return;
-      document.getElementById("modal-img").src = src;
-      document.getElementById("modal-title").textContent = nama;
-      document.getElementById("modal-sub").textContent = ket;
+      var box = document.getElementById("detail-modal-content");
+      if (!item || !m || !box) return;
+
+      var foto = item.fotoLokal || "logo-mepc.png";
+      var linkOrder = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
+      var linkHarga = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, mohon info harga terbaru *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
+      var blokHrg = item.harga > 0
+        ? '<div class="price-label">Rp ' + Number(item.harga).toLocaleString("id-ID") + ' <span style="font-size:0.74rem;color:#6b7280;font-weight:400;">(Acuan)</span></div>'
+        : '<a class="price-link-wa" href="' + linkHarga + '" target="_blank" rel="noopener">Harga hubungi Mbok Etty, Yuk &rarr;</a>';
+
+      box.innerHTML =
+        '<button class="img-modal-close" type="button" onclick="document.getElementById(\'img-modal\').classList.remove(\'open\')">X</button>' +
+        '<div class="card-top-bar"><span class="kode-badge">' + item.kode + '</span><span class="stock-badge ' + (item.stok === "Ready Stock" ? "stock-ready" : "stock-po") + '">' + item.stok + '</span></div>' +
+        '<div class="photo-circle-frame" style="cursor:default;"><div class="photo-circle-inner"><img src="' + foto + '" alt="' + item.nama + '" onerror="this.onerror=null;this.src=\'logo-mepc.png\';"/></div></div>' +
+        '<div class="title-art-box" style="cursor:default;"><div class="fallback-title">' + item.nama + '</div><div class="kemasan-tag">' + item.kemasan + '</div></div>' +
+        '<div class="ingredients-box"><strong>Bahan Dasar:</strong> ' + item.bahan + '</div>' +
+        '<div class="pirt-text">PIRT: ' + item.pirt + '</div>' +
+        '<div class="card-footer">' + blokHrg + '<a class="btn-order-card" href="' + linkOrder + '" target="_blank" rel="noopener">Pesan via WhatsApp</a></div>';
+
       m.classList.add("open");
     };
 
-        function render() {
+    function render() {
       if (!grid) return;
-      var list = db.filter(function (x) {
-        if (x.kategori !== tab) return false;
-        if (tab === "cookies" && flavor !== "all" && x.rasa !== flavor) return false;
-        if (q) {
-          var teks = (x.nama + " " + x.kode + " " + x.bahan).toLowerCase();
-          if (teks.indexOf(q) === -1) return false;
-        }
-        return true;
+      var hasil = [];
+      db.forEach(function (x, i) {
+        if (x.kategori !== tab) return;
+        if (tab === "cookies" && flavor !== "all" && x.rasa !== flavor) return;
+        if (q && (x.nama + " " + x.kode + " " + x.bahan).toLowerCase().indexOf(q) === -1) return;
+        hasil.push({ item: x, idx: i });
       });
 
-      if (!list.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#6b7280;">Produk tidak ditemukan.</div>';
+      if (!hasil.length) {
+        grid.innerHTML = '<div style="text-align:center;padding:24px;color:#6b7280;">Produk tidak ditemukan. Coba kata kunci lain atau pilih kelompok di atas.</div>';
         return;
       }
 
-      grid.innerHTML = list.map(function (item) {
-        var aman = item.nama.replace(/'/g, "");
-        var foto = item.fotoLokal || "logo-mepc.png";
-        var linkOrder = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
-        var linkHarga = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, mohon info harga terbaru *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
-        var blokHrg = item.harga > 0
-          ? '<div class="price-label">Rp ' + Number(item.harga).toLocaleString("id-ID") + ' <span style="font-size:0.74rem;color:#6b7280;font-weight:400;">(Acuan)</span></div>'
-          : '<a class="price-link-wa" href="' + linkHarga + '" target="_blank" rel="noopener">Harga hubungi Mbok Etty, Yuk &rarr;</a>';
-
-        return '<article class="product-card"><div>' +
-          '<div class="card-top-bar"><span class="kode-badge">' + item.kode + '</span><span class="stock-badge ' + (item.stok === "Ready Stock" ? "stock-ready" : "stock-po") + '">' + item.stok + '</span></div>' +
-          '<div class="photo-circle-frame" onclick="lihatFoto(\'' + foto + '\',\'' + aman + '\',\'' + item.kode + ' - ' + item.kemasan + '\')"><div class="photo-circle-inner"><img src="' + foto + '" alt="' + item.nama + '" onerror="this.onerror=null;this.src=\'logo-mepc.png\';"/></div></div>' +
-          '<div class="title-art-box" onclick="lihatFoto(\'' + foto + '\',\'' + aman + '\',\'' + item.kode + ' - ' + item.kemasan + '\')"><div class="fallback-title">' + item.nama + '</div><div class="kemasan-tag">' + item.kemasan + '</div></div>' +
-          '<div class="ingredients-box"><strong>Bahan:</strong> ' + item.bahan + '</div>' +
-          '<div class="pirt-text">PIRT: ' + item.pirt + '</div></div>' +
-          '<div class="card-footer">' + blokHrg + '<a class="btn-order-card" href="' + linkOrder + '" target="_blank" rel="noopener">Pesan via WhatsApp</a></div></article>';
+      grid.innerHTML = hasil.map(function (row) {
+        var x = row.item;
+        var hrg = x.harga > 0
+          ? '<span class="row-price">Rp ' + Number(x.harga).toLocaleString("id-ID") + '</span>'
+          : '<span class="row-price-ask">Harga hubungi Mbok Etty, Yuk</span>';
+        return '<div class="product-row-item" onclick="bukaDetailProduk(' + row.idx + ')">' +
+          '<div class="row-left"><div class="row-top-meta"><span class="kode-badge">' + x.kode + '</span><span class="row-kemasan">' + x.kemasan + '</span></div>' +
+          '<div class="row-name">' + x.nama + '</div></div>' +
+          '<div class="row-right">' + hrg + '<span class="row-detail-pill">Lihat Foto &amp; Detail &rarr;</span></div></div>';
       }).join("");
     }
 
