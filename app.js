@@ -1,146 +1,129 @@
-/* ==========================================================================
-   APP.JS - MESIN PENGGERAK KATALOG MBOK ETTY PATI COOKIES (MEPC)
-   ========================================================================== */
-
-const WA_NUMBER = "6282136673773";
-
-let currentTab = "cookies";
-let currentFlavor = "all";
+/* APP.JS - LOGIKA KATALOG & REVISI UTAMA MEPC */
+const WA_MBOK_ETTY = "6282136673773";
+let activeTab = "cookies";
+let activeFlavor = "all";
 let searchQuery = "";
 
-const productGrid = document.getElementById("productGrid");
-const catalogWrapper = document.getElementById("catalogWrapper");
-const subFilters = document.getElementById("subFilters");
-const searchInput = document.getElementById("searchInput");
-const tabButtons = document.querySelectorAll(".tab-btn");
-const subButtons = document.querySelectorAll(".sub-btn");
+const gridEl = document.getElementById("product-grid");
+const wrapperEl = document.getElementById("catalog-wrapper");
+const subFiltersEl = document.getElementById("sub-filters");
+const searchInputEl = document.getElementById("search-input");
 
 function formatRupiah(angka) {
-  if (!angka || angka <= 0) {
-    return null;
-  }
-  return "Rp " + angka.toLocaleString("id-ID");
+  return "Rp " + Number(angka).toLocaleString("id-ID");
 }
 
-function buildWhatsAppLink(produk) {
-  const teksHarga = produk.harga > 0 ? formatRupiah(produk.harga) : "Mohon info harga terbaru";
-  const pesan = `Assalamualaikum Mbok Etty PATI COOKIES, saya tertarik memesan:\n\n` +
-    `• Produk: *${produk.kode} - ${produk.nama}*\n` +
-    `• Kemasan: ${produk.kemasan}\n` +
-    `• Harga Acuan: ${teksHarga}\n\n` +
-    `Mohon informasi ketersediaan dan detail pemesanannya. Terima kasih.`;
-  return `https://wa.me{WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
+function buatLinkWA(teksPesan) {
+  return "https://wa.me" + WA_MBOK_ETTY + "?text=" + encodeURIComponent(teksPesan);
+}
+
+function bukaPratinjauFoto(src, nama, kemasan, kode) {
+  const modal = document.getElementById("img-modal");
+  const img = document.getElementById("modal-img");
+  const title = document.getElementById("modal-title");
+  const sub = document.getElementById("modal-sub");
+  if (!modal || !img) return;
+  img.src = src;
+  title.textContent = nama;
+  sub.textContent = "Kode: " + kode + " | Kemasan: " + kemasan;
+  modal.classList.add("open");
 }
 
 function renderProducts() {
-  if (typeof DAFTAR_PRODUK === "undefined") {
-    productGrid.innerHTML = "<p>Memuat daftar produk...</p>";
-    return;
-  }
+  if (!gridEl || typeof DATA_PRODUK_MEPC === "undefined") return;
 
-  const filtered = DAFTAR_PRODUK.filter((item) => {
-    const matchTab = item.kategori === currentTab;
-    const matchFlavor = currentTab !== "cookies" || currentFlavor === "all" || item.rasa === currentFlavor;
-    const keyword = searchQuery.toLowerCase().trim();
-    const matchSearch =
-      !keyword ||
-      item.nama.toLowerCase().includes(keyword) ||
-      item.kode.toLowerCase().includes(keyword) ||
-      item.bahan.toLowerCase().includes(keyword);
-
-    return matchTab && matchFlavor && matchSearch;
+  const hasil = DATA_PRODUK_MEPC.filter((item) => {
+    if (item.kategori !== activeTab) return false;
+    if (activeTab === "cookies" && activeFlavor !== "all" && item.subRasa !== activeFlavor) return false;
+    if (searchQuery.trim() !== "") {
+      const q = searchQuery.toLowerCase();
+      return (
+        item.nama.toLowerCase().includes(q) ||
+        item.kode.toLowerCase().includes(q) ||
+        item.bahan.toLowerCase().includes(q)
+      );
+    }
+    return true;
   });
 
-  if (filtered.length === 0) {
-    productGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:30px; color:#6b7280;">
-      Produk tidak ditemukan untuk pencarian tersebut. Coba kata kunci lain atau pilih tab kategori lainnya.
-    </div>`;
+  if (hasil.length === 0) {
+    gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#6b7280;">Produk tidak ditemukan. Silakan hapus kata kunci pencarian atau pilih kategori lain.</div>`;
     return;
   }
+  gridEl.innerHTML = hasil.map((item) => {
+    const isReady = item.stok === "Ready Stock";
+    const stockClass = isReady ? "stock-ready" : "stock-po";
+    const fotoAsli = item.foto ? item.foto : "logo-mepc.png";
 
-  productGrid.innerHTML = filtered
-    .map((item) => {
-      const hargaFormatted = formatRupiah(item.harga);
-      const stokClass = item.stok === "Ready Stock" ? "stock-ready" : "stock-po";
-      const waUrl = buildWhatsAppLink(item);
-      const fotoSrc = item.fotoLokal || item.fotoFallback;
-      const pirtInfo = item.pirt ? `PIRT: ${item.pirt}` : "PIRT: Terdaftar Dinkes Kab. Pati";
+    const pesanOrder = `Halo Mbok Etty PATI COOKIES, saya ingin pesan:\n• Produk: *${item.nama}* (${item.kode})\n• Kemasan: ${item.kemasan}\n• Jumlah: ... toples/pak`;
+    const linkWAOrder = buatLinkWA(pesanOrder);
 
-      const hargaHtml = hargaFormatted
-        ? `<div class="price-label">${hargaFormatted} <small style="font-size:0.7rem;font-weight:500;color:#6b7280;">(Acuan)</small></div>`
-        : `<div class="price-label ask-price">Harga hubungi Mbok Etty, Yuk</div>`;
+    const pesanHarga = `Halo Mbok Etty PATI COOKIES, boleh info harga terbaru untuk *${item.nama}* (${item.kode} - ${item.kemasan})?`;
+    const linkWAHarga = buatLinkWA(pesanHarga);
 
-      return `
-        <article class="product-card">
-          <div>
-            <div class="card-top-bar">
-              <span class="kode-badge">${item.kode}</span>
-              <span class="stock-badge ${stokClass}">${item.stok}</span>
-            </div>
+    const blokHarga = item.harga > 0
+      ? `<div class="price-label">${formatRupiah(item.harga)} <span style="font-size:0.74rem;color:#6b7280;font-weight:400;">(Acuan)</span></div>`
+      : `<a class="price-link-wa" href="${linkWAHarga}" target="_blank" rel="noopener">Harga hubungi Mbok Etty, Yuk &rarr;</a>`;
 
-            <div class="photo-circle-frame">
-              <div class="photo-circle-inner">
-                <img src="${fotoSrc}" alt="${item.nama}" loading="lazy"
-                     onerror="this.onerror=null; this.src='${item.fotoFallback}';" />
-              </div>
-            </div>
-
-            <div class="title-art-box">
-              <img src="${item.judulArt}" alt="${item.nama}" class="judul-art"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-              <div class="fallback-title" style="display:none;">${item.nama}</div>
-              <div class="kemasan-tag">${item.kemasan}</div>
-            </div>
-
-            <div class="ingredients-box">
-              <strong>Bahan Dasar:</strong> ${item.bahan}
-            </div>
-            <div class="pirt-text">${pirtInfo}</div>
+    return `
+      <article class="product-card">
+        <div>
+          <div class="card-top-bar">
+            <span class="kode-badge">${item.kode}</span>
+            <span class="stock-badge ${stockClass}">${item.stok}</span>
           </div>
 
-          <div class="card-footer">
-            ${hargaHtml}
-            <a href="${waUrl}" target="_blank" rel="noopener" class="btn-order-card">
-              Pesan via WhatsApp
-            </a>
+          <div class="photo-circle-frame" onclick="bukaPratinjauFoto('${fotoAsli}', '${item.nama.replace(/'/g, "\\'")}', '${item.kemasan}', '${item.kode}')" title="Klik untuk memperbesar foto">
+            <div class="photo-circle-inner">
+              <img src="${fotoAsli}" alt="${item.nama}" onerror="this.onerror=null;this.src='logo-mepc.png';" />
+            </div>
           </div>
-        </article>
-      `;
-    })
-    .join("");
+
+          <div class="title-art-box" onclick="bukaPratinjauFoto('${fotoAsli}', '${item.nama.replace(/'/g, "\\'")}', '${item.kemasan}', '${item.kode}')" title="Klik untuk lihat foto kue">
+            <div class="fallback-title">${item.nama}</div>
+            <div class="kemasan-tag">${item.kemasan}</div>
+          </div>
+
+          <div class="ingredients-box">
+            <strong>Bahan Dasar:</strong> ${item.bahan}
+          </div>
+          <div class="pirt-text">PIRT: ${item.pirt}</div>
+        </div>
+
+        <div class="card-footer">
+          ${blokHarga}
+          <a class="btn-order-card" href="${linkWAOrder}" target="_blank" rel="noopener">Pesan via WhatsApp</a>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
-tabButtons.forEach((btn) => {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    tabButtons.forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-
-    currentTab = btn.dataset.tab;
-    catalogWrapper.className = `catalog-wrapper theme-${currentTab}`;
-
-    if (currentTab === "cookies") {
-      subFilters.style.display = "flex";
-    } else {
-      subFilters.style.display = "none";
-      currentFlavor = "all";
-    }
-
+    activeTab = btn.dataset.tab;
+    if (wrapperEl) wrapperEl.className = "catalog-wrapper theme-" + activeTab;
+    if (subFiltersEl) subFiltersEl.style.display = activeTab === "cookies" ? "flex" : "none";
     renderProducts();
   });
 });
 
-subButtons.forEach((btn) => {
+document.querySelectorAll(".sub-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    subButtons.forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".sub-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
-    currentFlavor = btn.dataset.flavor;
+    activeFlavor = btn.dataset.flavor;
     renderProducts();
   });
 });
 
-searchInput.addEventListener("input", (e) => {
-  searchQuery = e.target.value;
-  renderProducts();
-});
+if (searchInputEl) {
+  searchInputEl.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderProducts();
+  });
+}
 
 document.addEventListener("DOMContentLoaded", renderProducts);
