@@ -8,6 +8,18 @@
     return "https:" + sl + sl + "wa.me" + sl + no + "?text=" + encodeURIComponent(msg);
   }
 
+  function buatJalurLogoProduk(item) {
+    var foto = item.fotoLokal || "";
+    var matchNo = foto.match(/(\d{2})-/);
+    var duaDigit = matchNo ? matchNo[1] : "01";
+    var namaSlug = (item.nama || "produk")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+    return "aset" + sl + "logo-produk" + sl + duaDigit + "_" + namaSlug + ".png";
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("a.btn-wa, #wa-layanan-pill").forEach(function (el) {
       el.href = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, saya ingin pesan / konsultasi kue.");
@@ -29,80 +41,133 @@
     var subBox = document.getElementById("sub-filters");
     var tab = "cookies", flavor = "all", q = "";
 
-        window.bukaDetailProduk = function (idx) {
-      var item = db[idx];
-      var m = document.getElementById("img-modal");
-      var box = document.getElementById("detail-modal-content");
-      if (!item || !m || !box) return;
-
-      var foto = item.fotoLokal || "logo-mepc.png";
-      var linkOrder = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
-      var linkHarga = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, mohon info harga terbaru *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
-      var blokHrg = item.harga > 0
-        ? '<div class="price-label">Rp ' + Number(item.harga).toLocaleString("id-ID") + ' <span style="font-size:0.74rem;color:#6b7280;font-weight:400;">(Acuan)</span></div>'
-        : '<a class="price-link-wa" href="' + linkHarga + '" target="_blank" rel="noopener">Harga hubungi Mbok Etty, Yuk &rarr;</a>';
-
-      box.innerHTML =
-        '<button class="img-modal-close" type="button" onclick="document.getElementById(\'img-modal\').classList.remove(\'open\')">X</button>' +
-        '<div class="card-top-bar"><span class="kode-badge">' + item.kode + '</span><span class="stock-badge ' + (item.stok === "Ready Stock" ? "stock-ready" : "stock-po") + '">' + item.stok + '</span></div>' +
-        '<div class="photo-circle-frame" style="cursor:default;"><div class="photo-circle-inner"><img src="' + foto + '" alt="' + item.nama + '" onerror="this.onerror=null;this.src=\'logo-mepc.png\';"/></div></div>' +
-        '<div class="title-art-box" style="cursor:default;"><div class="fallback-title">' + item.nama + '</div><div class="kemasan-tag">' + item.kemasan + '</div></div>' +
-        '<div class="ingredients-box"><strong>Bahan Dasar:</strong> ' + item.bahan + '</div>' +
-        '<div class="pirt-text">PIRT: ' + item.pirt + '</div>' +
-        '<div class="card-footer">' + blokHrg + '<a class="btn-order-card" href="' + linkOrder + '" target="_blank" rel="noopener">Pesan via WhatsApp</a></div>';
-
-      m.classList.add("open");
+        var flavorMap = {
+      cookies: [
+        { k: "all", t: "Semua Rasa" },
+        { k: "coklat-keju", t: "Serba Coklat & Keju" },
+        { k: "klasik", t: "Klasik, Buah & Kacang" }
+      ],
+      gurih: [
+        { k: "all", t: "Semua Rasa" },
+        { k: "keju-bawang", t: "Gurih Keju & Bawang" },
+        { k: "kacang-emping", t: "Kacang, Emping & Krispi" }
+      ]
     };
+
+    function renderSub() {
+      if (!subBox) return;
+      var list = flavorMap[tab];
+      if (!list) { subBox.style.display = "none"; return; }
+      subBox.style.display = "flex";
+      subBox.innerHTML = list.map(function (f) {
+        var act = flavor === f.k ? " active" : "";
+        return '<button class="sub-chip' + act + '" data-flv="' + f.k + '">' + f.t + '</button>';
+      }).join("");
+      subBox.querySelectorAll(".sub-chip").forEach(function (b) {
+        b.onclick = function () {
+          flavor = b.getAttribute("data-flv");
+          renderSub();
+          render();
+        };
+      });
+    }
 
     function render() {
       if (!grid) return;
-      var hasil = [];
-      db.forEach(function (x, i) {
-        if (x.kategori !== tab) return;
-        if (tab === "cookies" && flavor !== "all" && x.rasa !== flavor) return;
-        if (q && (x.nama + " " + x.kode + " " + x.bahan).toLowerCase().indexOf(q) === -1) return;
-        hasil.push({ item: x, idx: i });
+      var hasil = db.filter(function (item) {
+        var cOk = (tab === "all") || (item.kategori === tab);
+        var fOk = (flavor === "all") || !flavorMap[tab] || (item.subRasa === flavor);
+        var qOk = !q || item.nama.toLowerCase().indexOf(q) !== -1 || (item.bahan && item.bahan.toLowerCase().indexOf(q) !== -1);
+        return cOk && fOk && qOk;
       });
-
       if (!hasil.length) {
-        grid.innerHTML = '<div style="text-align:center;padding:24px;color:#6b7280;">Produk tidak ditemukan. Coba kata kunci lain atau pilih kelompok di atas.</div>';
+        grid.innerHTML = '<div class="empty-msg">Produk tidak ditemukan. Silakan pilih kategori lain.</div>';
         return;
       }
-
-      grid.innerHTML = hasil.map(function (row) {
-        var x = row.item;
-        var hrg = x.harga > 0
-          ? '<span class="row-price">Rp ' + Number(x.harga).toLocaleString("id-ID") + '</span>'
-          : '<span class="row-price-ask">Harga hubungi Mbok Etty, Yuk</span>';
-        return '<div class="product-row-item" onclick="bukaDetailProduk(' + row.idx + ')">' +
-          '<div class="row-left"><div class="row-top-meta"><span class="kode-badge">' + x.kode + '</span><span class="row-kemasan">' + x.kemasan + '</span></div>' +
-          '<div class="row-name">' + x.nama + '</div></div>' +
-          '<div class="row-right">' + hrg + '<span class="row-detail-pill">Lihat Foto &amp; Detail &rarr;</span></div></div>';
+      grid.innerHTML = hasil.map(function (item) {
+        var idx = db.indexOf(item);
+        var hrg = item.harga > 0 ? "Rp " + item.harga.toLocaleString("id-ID") : "Harga Tanya WA";
+        var stokBadge = item.stok === "Ready"
+          ? '<span class="badge-stok badge-ready">Ready</span>'
+          : '<span class="badge-stok badge-po">PO</span>';
+        var teksPesan = "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kemasan + ").";
+        return '<div class="prod-row">' +
+          '<button class="prod-name-btn" onclick="bukaDetailProduk(' + idx + ')">' +
+            '<span class="prod-title">' + item.nama + '</span>' +
+            '<span class="prod-sub">' + item.kemasan + ' &bull; ' + hrg + '</span>' +
+          '</button>' +
+          '<div class="prod-right">' +
+            stokBadge +
+            '<a class="btn-row-wa" href="' + goWA(waLayanan, teksPesan) + '" target="_blank" rel="noopener">Pesan</a>' +
+          '</div>' +
+        '</div>';
       }).join("");
     }
 
-    document.querySelectorAll(".tab-btn").forEach(function (b) {
-      b.addEventListener("click", function () {
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.onclick = function () {
         document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
-        b.classList.add("active");
-        tab = b.dataset.tab;
-        if (wrap) wrap.className = "catalog-wrapper theme-" + tab;
-        if (subBox) subBox.style.display = tab === "cookies" ? "flex" : "none";
+        btn.classList.add("active");
+        tab = btn.getAttribute("data-cat");
+        flavor = "all";
+        if (wrap) wrap.setAttribute("data-theme", tab);
+        renderSub();
         render();
-      });
-    });
-
-    document.querySelectorAll(".sub-btn").forEach(function (b) {
-      b.addEventListener("click", function () {
-        document.querySelectorAll(".sub-btn").forEach(function (x) { x.classList.remove("active"); });
-        b.classList.add("active");
-        flavor = b.dataset.flavor;
-        render();
-      });
+      };
     });
 
     var inp = document.getElementById("search-input");
-    if (inp) inp.addEventListener("input", function (e) { q = e.target.value.toLowerCase().trim(); render(); });
+    if (inp) {
+      inp.oninput = function () {
+        q = inp.value.trim().toLowerCase();
+        render();
+      };
+    }
+
+    window.bukaDetailProduk = function (idx) {
+      var item = db[idx];
+      if (!item) return;
+      var modal = document.getElementById("detail-modal");
+      var body = document.getElementById("detail-modal-body");
+      if (!modal || !body) return;
+
+      var hrg = item.harga > 0 ? "Rp " + item.harga.toLocaleString("id-ID") : "Harga Hubungi WhatsApp";
+      var pirtTxt = item.pirt ? "PIRT No. " + item.pirt : "Izin Edar Resmi Terdaftar (NIB & Halal)";
+      var teksPesan = "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kemasan + ").";
+      var logoProdukSrc = buatJalurLogoProduk(item);
+
+      body.innerHTML =
+        '<div class="mepc-square-canvas">' +
+          '<img class="mepc-corner-brand" src="aset/logo-mepc.png" alt="Mbok Etty PATI COOKIES" onerror="this.style.display=\'none\'">' +
+          '<img class="mepc-canvas-photo" src="' + item.fotoLokal + '" alt="' + item.nama + '" onerror="this.src=\'aset/logo-mepc.png\'">' +
+          '<img class="mepc-corner-prodlogo" src="' + logoProdukSrc + '" alt="Logo ' + item.nama + '" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'inline-block\';">' +
+          '<span class="mepc-corner-fallback" style="display:none;">' + item.nama + '</span>' +
+        '</div>' +
+        '<h3 class="detail-title">' + item.nama + '</h3>' +
+        '<p class="detail-pack">' + item.kemasan + ' &bull; Status: <strong>' + item.stok + '</strong></p>' +
+        '<div class="detail-info-box">' +
+          '<p><strong>Bahan Dasar:</strong><br>' + (item.bahan || "Bahan pilihan berkualitas, higienis, dan halal.") + '</p>' +
+          '<p class="detail-pirt">' + pirtTxt + '</p>' +
+        '</div>' +
+        '<div class="detail-price">' + hrg + '</div>' +
+        '<a class="btn btn-wa detail-wa-btn" href="' + goWA(waLayanan, teksPesan) + '" target="_blank" rel="noopener">Pesan via WhatsApp</a>';
+
+      modal.classList.add("open");
+    };
+
+    window.tutupDetailProduk = function () {
+      var modal = document.getElementById("detail-modal");
+      if (modal) modal.classList.remove("open");
+    };
+
+    var modalEl = document.getElementById("detail-modal");
+    if (modalEl) {
+      modalEl.onclick = function (e) {
+        if (e.target === modalEl) window.tutupDetailProduk();
+      };
+    }
+
+    renderSub();
     render();
   });
 })();
