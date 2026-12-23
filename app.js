@@ -106,6 +106,7 @@
 
   var inp = document.getElementById("search-input");
   if (inp) inp.addEventListener("input", function (e) { q = e.target.value.toLowerCase().trim(); render(); });
+    });
 })();
 
 
