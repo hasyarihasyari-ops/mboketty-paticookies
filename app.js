@@ -29,6 +29,10 @@
     var subBox = document.getElementById("sub-filters");
     var tab = "cookies", flavor = "all", q = "";
 
+    document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
+    if (wrap) wrap.style.display = "none";
+
+
         window.bukaDetailProduk = function (idx) {
       var item = db[idx];
       var m = document.getElementById("img-modal");
@@ -81,32 +85,31 @@
       }).join("");
     }
 
-     document.querySelectorAll(".tab-btn").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      tab = b.dataset.tab;
-      if (wrap) {
-        wrap.removeAttribute("style");
-        wrap.className = "catalog-wrapper theme-" + tab;
-      }
-      if (subBox) subBox.style.display = tab === "cookies" ? "flex" : "none";
-      render();
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+        tab = b.dataset.tab;
+        if (wrap) {
+          wrap.style.display = "block";
+          wrap.className = "catalog-wrapper theme-" + tab;
+        }
+        if (subBox) subBox.style.display = tab === "cookies" ? "flex" : "none";
+        render();
+      });
     });
-  });
 
-  document.querySelectorAll(".sub-btn").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll(".sub-btn").forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
-      flavor = b.dataset.flavor;
-      render();
+    document.querySelectorAll(".sub-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll(".sub-btn").forEach(function (x) { x.classList.remove("active"); });
+        b.classList.add("active");
+        flavor = b.dataset.flavor;
+        render();
+      });
     });
-  });
 
-  var inp = document.getElementById("search-input");
-  if (inp) inp.addEventListener("input", function (e) { q = e.target.value.toLowerCase().trim(); render(); });
-    });
+    var inp = document.getElementById("search-input");
+    if (inp) inp.addEventListener("input", function (e) { q = e.target.value.toLowerCase().trim(); render(); });
+    render();
+  });
 })();
-
-
