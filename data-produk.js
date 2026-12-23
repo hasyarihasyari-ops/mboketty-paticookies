@@ -16,7 +16,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331801170720-25",
     bahan: "Tepung terigu pilihan, mentega butter, kuning telur, selai nanas asli, susu bubuk, gula halus.",
-    fotoLokal: "aset/01-nas-foto.jpg",
+    fotoLokal: "aset/produk/01-nas-foto.jpg",
     judulArt: "aset/judul/01-nas-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -86,7 +86,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331806170720-25",
     bahan: "Butiran chocochips melimpah, coklat bubuk, mentega, gula palem, tepung terigu, telur, vanili.",
-    fotoLokal: "aset/06-cho-foto.jpeg",
+    fotoLokal: "aset/produk/06-cho-foto.jpeg",
     judulArt: "aset/judul/06-cho-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -128,7 +128,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331809170720-25",
     bahan: "Kacang tanah kupas sangrai pilihan, tepung terigu, minyak sayur berkualitas, gula halus, garam, wijen.",
-    fotoLokal: "aset/09-kuk-foto.jpeg",
+    fotoLokal: "aset/produk/09-kuk-foto.jpeg",
     judulArt: "aset/judul/09-kuk-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -156,7 +156,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331811170720-25",
     bahan: "Tepung terigu, mentega butter, keju cheddar parut, selai stroberi manis segar, kuning telur, gula.",
-    fotoLokal: "aset/11-tcs-foto.jpeg",
+    fotoLokal: "aset/produk/11-tcs-foto.jpeg",
     judulArt: "aset/judul/11-tcs-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -184,7 +184,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331813170720-25",
     bahan: "Wafer keju renyah berlapis, adonan kue keju lembut, mentega butter, kuning telur, keju parut.",
-    fotoLokal: "aset/13-wak-foto.jpeg",
+    fotoLokal: "aset/produk/13-wak-foto.jpeg",
     judulArt: "aset/judul/13-wak-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -212,7 +212,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331815170720-25",
     bahan: "Susu kental manis, tepung maizena, mentega butter, chocochips hias, vanili.",
-    fotoLokal: "aset/15-ses-foto.jpeg",
+    fotoLokal: "aset/produk/15-ses-foto.jpeg",
     judulArt: "aset/judul/15-ses-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -226,7 +226,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331816170720-25",
     bahan: "Tepung terigu, tepung maizena, mentega, kuning telur, susu bubuk, gula halus, hiasan selai/sukade.",
-    fotoLokal: "aset/16-dah-foto.jpeg",
+    fotoLokal: "aset/produk/16-dah-foto.jpeg",
     judulArt: "aset/judul/16-dah-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -240,7 +240,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331817170720-25",
     bahan: "Coklat bubuk pilihan, tepung terigu, maizena, mentega butter, kuning telur, gula halus, chocochips.",
-    fotoLokal: "aset/17-dac-foto.jpeg",
+    fotoLokal: "aset/produk/17-dac-foto.jpeg",
     judulArt: "aset/judul/17-dac-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -259,8 +259,8 @@ const DAFTAR_PRODUK = [
     fotoFallback: "https://unsplash.com"
   },
 
-  // ================= KATEGORI 2: CAMILAN GURIH & KACANG (13 VARIAN) =================
-    {
+     // ================= KATEGORI 2: CAMILAN GURIH & KACANG (13 VARIAN) =================
+  {
     kode: "19 KUG",
     nama: "Kuping Gajah",
     kategori: "gurih",
@@ -270,7 +270,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331809171520-25",
     bahan: "Tepung terigu pilihan, santan kelapa segar, margarin, gula pasir, coklat bubuk motif, vanili.",
-    fotoLokal: "aset/19-kug-foto.jpg",
+    fotoLokal: "aset/produk/19-kug-foto.jpg",
     judulArt: "aset/judul/19-kug-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -298,7 +298,7 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "20633180171620-25",
     bahan: "Keju cheddar parut melimpah, tepung terigu, tepung tapioka, telur, margarin, kaldu gurih.",
-    fotoLokal: "aset/21-stk-foto.jpg",
+    fotoLokal: "aset/produk/21-stk-foto.jpg",
     judulArt: "aset/judul/21-stk-judul.png",
     fotoFallback: "https://unsplash.com"
   },
@@ -354,11 +354,10 @@ const DAFTAR_PRODUK = [
     stok: "Ready Stock",
     pirt: "206331812171820-25",
     bahan: "Kulit pastel renyah, isian abon sapi/ayam gurih pilihan, tepung terigu, margarin, telur.",
-    fotoLokal: "aset/25-mip-foto.jpg",
+    fotoLokal: "aset/produk/25-mip-foto.jpg",
     judulArt: "aset/judul/25-mip-judul.png",
     fotoFallback: "https://unsplash.com"
   },
-
   {
     kode: "26 EJG",
     nama: "Emping Jagung",
@@ -443,7 +442,9 @@ const DAFTAR_PRODUK = [
     judulArt: "aset/judul/31-kbw-judul.png",
     fotoFallback: "https://unsplash.com"
   },
-  // ================= KATEGORI 3: KUE BASAH, PUDING & PAI (12 VARIAN) =================
+
+
+     // ================= KATEGORI 3: KUE BASAH, PUDING & PAI (10 VARIAN) =================
   {
     kode: "32 CTK",
     nama: "Cupcake Tape Keju",
