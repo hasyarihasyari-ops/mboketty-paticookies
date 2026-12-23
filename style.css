@@ -143,4 +143,62 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff9fb; color:
 .detail-modal-box { padding-top: 44px; overflow-x: hidden; }
 .detail-modal-box .img-modal-close { top: 10px; right: 10px; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
 
+/* KOTAK GAMBAR PERSEGI (1:1) EMAS METALIK DETAIL PRODUK MEPC */
+.mepc-square-canvas {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 14px auto;
+  background: #ffffff;
+  border: 3px solid #D4AF37;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.22);
+}
+.mepc-canvas-photo {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  z-index: 1;
+}
+.mepc-corner-brand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 108px;
+  max-width: 34%;
+  height: auto;
+  z-index: 2;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.18));
+}
+.mepc-corner-prodlogo {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  max-width: 48%;
+  max-height: 76px;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+.mepc-corner-fallback {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  background: #db2777;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
 
