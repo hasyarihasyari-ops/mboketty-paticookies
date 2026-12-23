@@ -32,14 +32,15 @@
     document.querySelectorAll(".tab-btn").forEach(function (x) { x.classList.remove("active"); });
     if (wrap) wrap.style.display = "none";
 
-
-        window.bukaDetailProduk = function (idx) {
+    window.bukaDetailProduk = function (idx) {
       var item = db[idx];
       var m = document.getElementById("img-modal");
       var box = document.getElementById("detail-modal-content");
       if (!item || !m || !box) return;
 
       var foto = item.fotoLokal || "logo-mepc.png";
+      var kodeSplit = (item.kode || "01-nas").toLowerCase().trim().split(/\s+/);
+      var judulSrc = item.judulArt || ("aset" + sl + "judul" + sl + kodeSplit[0] + "-" + (kodeSplit[1] || "produk") + "-judul.png");
       var linkOrder = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, saya ingin pesan *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
       var linkHarga = goWA(waLayanan, "Halo Mbok Etty PATI COOKIES, mohon info harga terbaru *" + item.nama + "* (" + item.kode + " - " + item.kemasan + ").");
       var blokHrg = item.harga > 0
@@ -49,7 +50,12 @@
       box.innerHTML =
         '<button class="img-modal-close" type="button" onclick="document.getElementById(\'img-modal\').classList.remove(\'open\')">X</button>' +
         '<div class="card-top-bar"><span class="kode-badge">' + item.kode + '</span><span class="stock-badge ' + (item.stok === "Ready Stock" ? "stock-ready" : "stock-po") + '">' + item.stok + '</span></div>' +
-        '<div class="photo-circle-frame" style="cursor:default;"><div class="photo-circle-inner"><img src="' + foto + '" alt="' + item.nama + '" onerror="this.onerror=null;this.src=\'logo-mepc.png\';"/></div></div>' +
+        '<div class="mepc-square-canvas">' +
+          '<img class="mepc-corner-brand" src="logo-mepc.png" alt="Mbok Etty PATI COOKIES" onerror="this.style.display=\'none\'"/>' +
+          '<img class="mepc-canvas-photo" src="' + foto + '" alt="' + item.nama + '" onerror="this.onerror=null;this.src=\'logo-mepc.png\';"/>' +
+          '<img class="mepc-corner-prodlogo" src="' + judulSrc + '" alt="Logo ' + item.nama + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'inline-block\';"/>' +
+          '<span class="mepc-corner-fallback" style="display:none;">' + item.nama + '</span>' +
+        '</div>' +
         '<div class="title-art-box" style="cursor:default;"><div class="fallback-title">' + item.nama + '</div><div class="kemasan-tag">' + item.kemasan + '</div></div>' +
         '<div class="ingredients-box"><strong>Bahan Dasar:</strong> ' + item.bahan + '</div>' +
         '<div class="pirt-text">PIRT: ' + item.pirt + '</div>' +
@@ -58,7 +64,7 @@
       m.classList.add("open");
     };
 
-    function render() {
+        function render() {
       if (!grid) return;
       var hasil = [];
       db.forEach(function (x, i) {
